@@ -1,0 +1,21 @@
+{
+  "name": "trombon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TROMBON — Real-time online multiplayer bluffing card game",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "build": "npm --workspace=shared run build && npm --workspace=server run build && npm --workspace=client run build",
+    "start": "npm --workspace=server run start",
+    "test": "npm --workspace=server run test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

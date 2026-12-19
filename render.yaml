@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: trombon-game
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEFAULT_TURN_DURATION_MS
+        value: 30000
+      - key: REVEAL_DURATION_MS
+        value: 3500
+      - key: RECONNECT_GRACE_MS
+        value: 60000
