@@ -76,6 +76,7 @@ export interface PublicPlayer {
   isConnected: boolean;
   isEliminated: boolean;
   isBot: boolean;
+  isAdmin?: boolean;
   /** 1 = first player to empty hand (winner), 2 = second, etc. Null if still active/remaining. */
   finishRank: number | null;
   burnedSetsCount: number;
@@ -197,3 +198,40 @@ export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS_LIMIT = 8;
 export const MAX_CARDS_PER_PLAY = 3;
 export const MIN_CARDS_PER_PLAY = 1;
+
+export type UserRole = 'user' | 'admin';
+
+export interface AuthUser {
+  username: string;
+  role: UserRole;
+  avatar: string;
+  wins: number;
+  gamesPlayed: number;
+  burnedSets: number;
+  createdAt: number;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  username: string;
+  avatar: string;
+  role: UserRole;
+  wins: number;
+  gamesPlayed: number;
+  winRate: number;
+  burnedSets: number;
+}
+
+export interface AdminUserSummary {
+  username: string;
+  role: UserRole;
+  avatar: string;
+  wins: number;
+  gamesPlayed: number;
+  createdAt: number;
+  lastLoginAt: number;
+}
+
+export const MUSIC_PLAYLIST_ID = 'PLbkQ8xN0Fn3LfAvaXfiddcaXfn2zP3P2L';
+export const MUSIC_PLAYLIST_URL =
+  'https://www.youtube.com/playlist?list=PLbkQ8xN0Fn3LfAvaXfiddcaXfn2zP3P2L';

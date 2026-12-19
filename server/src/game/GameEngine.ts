@@ -36,6 +36,7 @@ export interface PlayerSlot {
   isConnected: boolean;
   isEliminated: boolean;
   isBot?: boolean;
+  isAdmin?: boolean;
   finishRank: number | null;
   burnedSetsCount: number;
 }
@@ -51,6 +52,9 @@ interface InternalLastPlay {
 export interface GameEngineCallbacks {
   onStateChange: () => void;
   onBurn: (payload: BurnEventPayload) => void;
+  onGameFinished?: (
+    results: { username: string; isWinner: boolean; burnedSets: number; isBot: boolean }[]
+  ) => void;
 }
 
 const MAX_EVENT_LOG = 60;
@@ -100,6 +104,7 @@ export class GameEngine {
       isHost: true,
       isEliminated: false,
       isBot: false,
+      isAdmin: host.isAdmin ?? false,
       finishRank: null,
       burnedSetsCount: 0,
     });
@@ -133,6 +138,7 @@ export class GameEngine {
       isHost: false,
       isEliminated: false,
       isBot: player.isBot ?? false,
+      isAdmin: player.isAdmin ?? false,
       finishRank: null,
       burnedSetsCount: 0,
     });
@@ -551,6 +557,7 @@ export class GameEngine {
       isConnected: p.isConnected,
       isEliminated: p.isEliminated,
       isBot: Boolean(p.isBot),
+      isAdmin: Boolean(p.isAdmin),
       finishRank: p.finishRank,
       burnedSetsCount: p.burnedSetsCount,
     }));
@@ -658,6 +665,16 @@ export class GameEngine {
         );
       } else {
         this.addEvent('finish', '🏆 Game Over!');
+      }
+
+      if (this.callbacks.onGameFinished) {
+        const results = this.players.map((p) => ({
+          username: p.username,
+          isWinner: Boolean(winnerId && p.id === winnerId),
+          burnedSets: p.burnedSetsCount,
+          isBot: Boolean(p.isBot),
+        }));
+        this.callbacks.onGameFinished(results);
       }
       return true;
     }

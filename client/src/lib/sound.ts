@@ -100,6 +100,24 @@ class SoundManager {
     this.playTone(620, 0.1, 'sine', 0.14, 0);
     this.playTone(820, 0.14, 'sine', 0.12, 0.08);
   }
+
+  public turnStart(): void {
+    this.playTone(523.25, 0.09, 'sine', 0.16, 0);
+    this.playTone(698.46, 0.14, 'sine', 0.16, 0.08);
+  }
+
+  public cardDeal(): void {
+    this.playTone(300, 0.05, 'triangle', 0.1, 0, 520);
+  }
+
+  public buttonClick(): void {
+    this.playTone(480, 0.045, 'triangle', 0.08, 0, 360);
+  }
+
+  public eliminated(): void {
+    this.playTone(587.33, 0.14, 'triangle', 0.18, 0);
+    this.playTone(880, 0.22, 'sine', 0.18, 0.12);
+  }
 }
 
 export const sound = new SoundManager();

@@ -83,6 +83,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
               <span className="lp-name">
                 {p.username} {p.id === state.myId ? <em className="you-tag">(You)</em> : null}
               </span>
+              {p.isAdmin && <span className="admin-badge-sm">ADMIN</span>}
               {p.isBot && (
                 <span className="bot-badge">
                   <Bot size={12} /> BOT

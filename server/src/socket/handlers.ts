@@ -12,6 +12,7 @@ import {
 import { GameEngine } from '../game/GameEngine';
 import { Matchmaker } from '../game/Matchmaker';
 import { PlayerIdentity, RoomManager } from '../game/RoomManager';
+import { AccountStore } from '../auth/AccountStore';
 
 function sanitizeUsername(raw: unknown): string {
   if (typeof raw !== 'string') return `Player${crypto.randomInt(100, 999)}`;
@@ -38,12 +39,19 @@ export function registerSocketHandlers(
     defaultTurnDurationMs: number;
     revealDurationMs: number;
     reconnectGraceMs: number;
+    accountStore: AccountStore;
   }
 ): SocketContext {
+  const { accountStore } = options;
   // Maps persistent sessionToken -> PlayerIdentity
   const sessions = new Map<string, PlayerIdentity>();
   // Maps socket.id -> sessionToken
   const socketToSession = new Map<string, string>();
+
+  const resolveSafeGuestName = (desired: string, authToken?: string | null): string => {
+    if (!accountStore.isUsernameReserved(desired, authToken)) return desired;
+    return `Guest${crypto.randomInt(1000, 9999)}`;
+  };
 
   const broadcastRoomState = (room: GameEngine): void => {
     for (const player of room.players) {
@@ -63,6 +71,9 @@ export function registerSocketHandlers(
     reconnectGraceMs: options.reconnectGraceMs,
     onRoomStateUpdate: broadcastRoomState,
     onRoomBurn: broadcastRoomBurn,
+    onGameFinished: (results) => {
+      accountStore.recordGameResult(results);
+    },
   });
 
   const matchmaker = new Matchmaker({
@@ -99,9 +110,10 @@ export function registerSocketHandlers(
     socket.on(
       'session:init',
       (
-        payload: { sessionToken?: string; username?: string; avatar?: string } | undefined,
+        payload: { sessionToken?: string; authToken?: string; username?: string; avatar?: string } | undefined,
         ack?: (res: SocketResponse<SessionInitPayload>) => void
       ) => {
+        const authUser = accountStore.getUserByToken(payload?.authToken);
         const requestedToken =
           typeof payload?.sessionToken === 'string' && payload.sessionToken.length >= 16
             ? payload.sessionToken
@@ -110,16 +122,30 @@ export function registerSocketHandlers(
         let identity = requestedToken ? sessions.get(requestedToken) : undefined;
         if (identity) {
           identity.socketId = socket.id;
-          if (payload?.username) identity.username = sanitizeUsername(payload.username);
-          if (payload?.avatar) identity.avatar = sanitizeAvatar(payload.avatar);
+          if (authUser) {
+            identity.username = authUser.username;
+            identity.avatar = authUser.avatar;
+            identity.isAdmin = authUser.role === 'admin';
+            identity.authToken = payload?.authToken ?? null;
+          } else {
+            identity.isAdmin = false;
+            identity.authToken = null;
+            if (payload?.username) {
+              identity.username = resolveSafeGuestName(sanitizeUsername(payload.username));
+            }
+            if (payload?.avatar) identity.avatar = sanitizeAvatar(payload.avatar);
+          }
         } else {
           const newToken = crypto.randomBytes(24).toString('hex');
+          const guestName = resolveSafeGuestName(sanitizeUsername(payload?.username));
           identity = {
             id: crypto.randomUUID(),
             sessionToken: newToken,
             socketId: socket.id,
-            username: sanitizeUsername(payload?.username),
-            avatar: sanitizeAvatar(payload?.avatar),
+            username: authUser ? authUser.username : guestName,
+            avatar: authUser ? authUser.avatar : sanitizeAvatar(payload?.avatar),
+            isAdmin: authUser ? authUser.role === 'admin' : false,
+            authToken: authUser ? payload?.authToken ?? null : null,
           };
           sessions.set(newToken, identity);
         }
@@ -134,6 +160,10 @@ export function registerSocketHandlers(
         );
 
         if (activeRoom) {
+          const slot = activeRoom.getPlayer(identity.id);
+          if (slot) {
+            slot.isAdmin = Boolean(identity.isAdmin);
+          }
           leaveSocketRoomsExceptSelf(socket);
           socket.join(activeRoom.code);
           socket.emit('room:state', activeRoom.getClientState(identity.id));
@@ -164,8 +194,27 @@ export function registerSocketHandlers(
           return;
         }
 
-        player.username = sanitizeUsername(payload?.username);
-        player.avatar = sanitizeAvatar(payload?.avatar);
+        const nextAvatar = sanitizeAvatar(payload?.avatar);
+        if (player.authToken && accountStore.getUserByToken(player.authToken)) {
+          const updated = accountStore.updateAvatar(player.authToken, nextAvatar);
+          if (updated) {
+            player.username = updated.username;
+            player.avatar = updated.avatar;
+            player.isAdmin = updated.role === 'admin';
+          }
+        } else {
+          const desiredName = sanitizeUsername(payload?.username);
+          if (accountStore.isUsernameReserved(desiredName)) {
+            ack?.({
+              ok: false,
+              error: `"${desiredName}" is a registered account. Please log in or pick another name.`,
+            });
+            return;
+          }
+          player.username = desiredName;
+          player.avatar = nextAvatar;
+        }
+
         matchmaker.updatePlayerProfile(player.id, player.username, player.avatar);
 
         const room = roomManager.getActiveRoomForPlayer(player.id);
@@ -174,6 +223,7 @@ export function registerSocketHandlers(
           if (slot) {
             slot.username = player.username;
             slot.avatar = player.avatar;
+            slot.isAdmin = Boolean(player.isAdmin);
             broadcastRoomState(room);
           }
         }

@@ -9,30 +9,42 @@ import {
   Wifi,
   WifiOff,
   Bot,
+  Trophy,
+  LogIn,
+  ShieldCheck,
 } from 'lucide-react';
+import { AuthUser } from '@trombon/shared';
 import { StoredProfile } from '../lib/storage';
 import { PlayingCard } from './PlayingCard';
 
 interface MainMenuProps {
   profile: StoredProfile;
+  authUser: AuthUser | null;
   connected: boolean;
   onPlay: () => void;
   onPlayBots: () => void;
   onCreateRoom: () => void;
   onJoinRoom: () => void;
   onRandomMatch: () => void;
+  onLeaderboard: () => void;
+  onAuth: () => void;
+  onAdmin: () => void;
   onHowToPlay: () => void;
   onSettings: () => void;
 }
 
 export const MainMenu: React.FC<MainMenuProps> = ({
   profile,
+  authUser,
   connected,
   onPlay,
   onPlayBots,
   onCreateRoom,
   onJoinRoom,
   onRandomMatch,
+  onLeaderboard,
+  onAuth,
+  onAdmin,
   onHowToPlay,
   onSettings,
 }) => {
@@ -47,11 +59,23 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           <span>{connected ? 'LIVE SERVER' : 'CONNECTING...'}</span>
         </div>
 
-        <button className="profile-pill" onClick={onSettings} type="button">
-          <span className="profile-avatar">{profile.avatar}</span>
-          <span className="profile-name">{profile.username}</span>
-          <Settings size={14} className="profile-gear" />
-        </button>
+        <div className="topbar-actions">
+          {authUser?.role === 'admin' && (
+            <button type="button" className="admin-pill-btn" onClick={onAdmin}>
+              <ShieldCheck size={14} />
+              <span>ADMIN</span>
+            </button>
+          )}
+          <button type="button" className="auth-pill-btn" onClick={onAuth}>
+            <LogIn size={14} />
+            <span>{authUser ? authUser.username : 'LOGIN'}</span>
+          </button>
+          <button className="profile-pill" onClick={onSettings} type="button">
+            <span className="profile-avatar">{profile.avatar}</span>
+            <span className="profile-name">{profile.username}</span>
+            <Settings size={14} className="profile-gear" />
+          </button>
+        </div>
       </header>
 
       <main className="menu-center">
@@ -126,6 +150,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           >
             <Shuffle size={20} />
             <span>RANDOM MATCHMAKING</span>
+          </button>
+
+          <button type="button" className="menu-btn" onClick={onLeaderboard}>
+            <Trophy size={18} className="gold-icon" />
+            <span>LEADERBOARD</span>
           </button>
 
           <button type="button" className="menu-btn menu-btn-ghost" onClick={onHowToPlay}>

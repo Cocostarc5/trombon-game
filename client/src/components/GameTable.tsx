@@ -80,6 +80,13 @@ export const GameTable: React.FC<GameTableProps> = ({
   }, [state.players, state.myId]);
 
   const isMyTurn = state.phase === 'PLAYING' && state.currentTurnPlayerId === state.myId;
+  const prevTurnRef = React.useRef(false);
+  useEffect(() => {
+    if (isMyTurn && !prevTurnRef.current) {
+      sound.turnStart();
+    }
+    prevTurnRef.current = isMyTurn;
+  }, [isMyTurn]);
   const remainingSec = state.turnDeadline
     ? Math.max(0, Math.ceil((state.turnDeadline - now) / 1000))
     : 0;
@@ -179,6 +186,7 @@ export const GameTable: React.FC<GameTableProps> = ({
                   <div className="opp-info">
                     <div className="opp-name">
                       {opp.username}
+                      {opp.isAdmin && <span className="admin-badge-sm">ADMIN</span>}
                       {opp.isBot && <span className="bot-badge-sm">BOT</span>}
                       {!opp.isConnected && <span className="opp-dc"> (DC)</span>}
                     </div>

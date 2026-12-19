@@ -15,6 +15,8 @@ export interface PlayerIdentity {
   socketId: string | null;
   username: string;
   avatar: string;
+  isAdmin?: boolean;
+  authToken?: string | null;
 }
 
 export class RoomManager {
@@ -24,6 +26,9 @@ export class RoomManager {
 
   private readonly onRoomStateUpdate: (room: GameEngine) => void;
   private readonly onRoomBurn: (roomCode: string, payload: BurnEventPayload) => void;
+  private readonly onGameFinished?: (
+    results: { username: string; isWinner: boolean; burnedSets: number; isBot: boolean }[]
+  ) => void;
   private readonly defaultRevealDurationMs: number;
   private readonly defaultTurnDurationMs: number;
   private readonly reconnectGraceMs: number;
@@ -34,12 +39,16 @@ export class RoomManager {
     reconnectGraceMs: number;
     onRoomStateUpdate: (room: GameEngine) => void;
     onRoomBurn: (roomCode: string, payload: BurnEventPayload) => void;
+    onGameFinished?: (
+      results: { username: string; isWinner: boolean; burnedSets: number; isBot: boolean }[]
+    ) => void;
   }) {
     this.defaultTurnDurationMs = options.defaultTurnDurationMs;
     this.defaultRevealDurationMs = options.revealDurationMs;
     this.reconnectGraceMs = options.reconnectGraceMs;
     this.onRoomStateUpdate = options.onRoomStateUpdate;
     this.onRoomBurn = options.onRoomBurn;
+    this.onGameFinished = options.onGameFinished;
   }
 
   public getRoomCount(): number {
@@ -87,11 +96,13 @@ export class RoomManager {
         username: host.username,
         avatar: host.avatar,
         isConnected: true,
+        isAdmin: Boolean(host.isAdmin),
       },
       config,
       {
         onStateChange: () => this.onRoomStateUpdate(room),
         onBurn: (payload) => this.onRoomBurn(code, payload),
+        onGameFinished: this.onGameFinished,
       }
     );
 
@@ -123,6 +134,7 @@ export class RoomManager {
       username: player.username,
       avatar: player.avatar,
       isConnected: true,
+      isAdmin: Boolean(player.isAdmin),
     });
 
     if (!res.ok) {

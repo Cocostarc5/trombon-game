@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AuthUser,
   BurnEventPayload,
   ClientRoomState,
   GameConfig,
@@ -11,10 +12,12 @@ import {
 } from '@trombon/shared';
 import { getSocket } from '../lib/socket';
 import { sound } from '../lib/sound';
-import { StoredProfile, loadProfile, saveProfile, saveSessionToken } from '../lib/storage';
+import { apiMe } from '../lib/api';
+import { StoredProfile, loadProfile, saveAuthToken, saveProfile, saveSessionToken } from '../lib/storage';
 
 export function useGameClient() {
   const [profile, setProfile] = useState<StoredProfile>(() => loadProfile());
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [connected, setConnected] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
   const [roomState, setRoomState] = useState<ClientRoomState | null>(null);
@@ -41,6 +44,36 @@ export function useGameClient() {
   }, [profile.soundEnabled, profile.soundVolume]);
 
   useEffect(() => {
+    const token = profile.authToken;
+    if (!token) {
+      setAuthUser(null);
+      return;
+    }
+    let cancelled = false;
+    apiMe(token)
+      .then((user) => {
+        if (!cancelled) {
+          setAuthUser(user);
+          setProfile((prev) => ({
+            ...prev,
+            username: user.username,
+            avatar: user.avatar,
+          }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          saveAuthToken(null);
+          setAuthUser(null);
+          setProfile((prev) => ({ ...prev, authToken: null }));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.authToken]);
+
+  useEffect(() => {
     const socket = getSocket();
 
     const initSession = () => {
@@ -49,6 +82,7 @@ export function useGameClient() {
         'session:init',
         {
           sessionToken: currentProfile.sessionToken ?? undefined,
+          authToken: currentProfile.authToken ?? undefined,
           username: currentProfile.username,
           avatar: currentProfile.avatar,
         },
@@ -300,8 +334,41 @@ export function useGameClient() {
     [showError]
   );
 
+  const handleAuthSuccess = useCallback((token: string, user: AuthUser) => {
+    saveAuthToken(token);
+    saveProfile({ username: user.username, avatar: user.avatar, authToken: token });
+    setAuthUser(user);
+    setProfile((prev) => ({
+      ...prev,
+      authToken: token,
+      username: user.username,
+      avatar: user.avatar,
+    }));
+    const current = loadProfile();
+    getSocket().emit('session:init', {
+      sessionToken: current.sessionToken ?? undefined,
+      authToken: token,
+      username: user.username,
+      avatar: user.avatar,
+    });
+    sound.notification();
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    saveAuthToken(null);
+    setAuthUser(null);
+    setProfile((prev) => ({ ...prev, authToken: null }));
+    const current = loadProfile();
+    getSocket().emit('session:init', {
+      sessionToken: current.sessionToken ?? undefined,
+      username: current.username,
+      avatar: current.avatar,
+    });
+  }, []);
+
   return {
     profile,
+    authUser,
     connected,
     sessionReady,
     roomState,
@@ -310,6 +377,8 @@ export function useGameClient() {
     burnToast,
     dismissError: () => setErrorToast(null),
     updateProfile,
+    handleAuthSuccess,
+    handleLogout,
     createRoom,
     joinRoom,
     leaveRoom,

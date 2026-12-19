@@ -9,8 +9,12 @@ import { JoinRoomModal } from './components/JoinRoomModal';
 import { MatchmakingModal } from './components/MatchmakingModal';
 import { RoomLobby } from './components/RoomLobby';
 import { GameTable } from './components/GameTable';
+import { AuthModal } from './components/AuthModal';
+import { LeaderboardModal } from './components/LeaderboardModal';
+import { AdminModal } from './components/AdminModal';
+import { MusicPlayer } from './components/MusicPlayer';
 
-type ModalType = 'none' | 'create' | 'join' | 'rules' | 'settings';
+type ModalType = 'none' | 'create' | 'join' | 'rules' | 'settings' | 'auth' | 'leaderboard' | 'admin';
 
 export const App: React.FC = () => {
   const client = useGameClient();
@@ -49,12 +53,16 @@ export const App: React.FC = () => {
     return (
       <MainMenu
         profile={client.profile}
+        authUser={client.authUser}
         connected={client.connected}
         onPlay={() => client.joinMatchmaking()}
         onPlayBots={() => void client.playWithBots(3)}
         onCreateRoom={() => setModal('create')}
         onJoinRoom={() => setModal('join')}
         onRandomMatch={() => client.joinMatchmaking()}
+        onLeaderboard={() => setModal('leaderboard')}
+        onAuth={() => setModal('auth')}
+        onAdmin={() => setModal('admin')}
         onHowToPlay={() => setModal('rules')}
         onSettings={() => setModal('settings')}
       />
@@ -85,6 +93,39 @@ export const App: React.FC = () => {
           onClose={() => setModal('none')}
         />
       )}
+
+      {modal === 'auth' && (
+        <AuthModal
+          currentUser={client.authUser}
+          defaultAvatar={client.profile.avatar}
+          onAuthSuccess={client.handleAuthSuccess}
+          onLogout={client.handleLogout}
+          onClose={() => setModal('none')}
+        />
+      )}
+
+      {modal === 'leaderboard' && (
+        <LeaderboardModal onClose={() => setModal('none')} />
+      )}
+
+      {modal === 'admin' && client.authUser?.role === 'admin' && client.profile.authToken && (
+        <AdminModal
+          authToken={client.profile.authToken}
+          adminUsername={client.authUser.username}
+          onClose={() => setModal('none')}
+        />
+      )}
+
+      <MusicPlayer
+        volume={client.profile.musicVolume}
+        muted={client.profile.musicMuted}
+        onVolumeChange={(v) =>
+          client.updateProfile({ musicVolume: v, musicMuted: v === 0 })
+        }
+        onToggleMute={() =>
+          client.updateProfile({ musicMuted: !client.profile.musicMuted })
+        }
+      />
 
       {client.matchmaking.inQueue && (
         <MatchmakingModal
