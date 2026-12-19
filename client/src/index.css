@@ -2096,3 +2096,26 @@ button {
 .music-yt-link:hover {
   color: var(--gold);
 }
+
+/* ==================== Pot Locked Badges ==================== */
+.pot-locked-badge,
+.pot-new-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pot-locked-badge {
+  background: rgba(245, 184, 65, 0.18);
+  border: 1px solid rgba(245, 184, 65, 0.6);
+  color: #fde68a;
+}
+
+.pot-new-badge {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}

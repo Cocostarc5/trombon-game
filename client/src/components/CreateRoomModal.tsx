@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { ChallengeMode, DEFAULT_GAME_CONFIG, GameConfig, RankRule } from '@trombon/shared';
+import { ChallengeMode, DEFAULT_GAME_CONFIG, GameConfig } from '@trombon/shared';
 
 interface CreateRoomModalProps {
   onCreate: (isPrivate: boolean, config: Partial<GameConfig>) => Promise<boolean>;
@@ -10,7 +10,6 @@ interface CreateRoomModalProps {
 export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ onCreate, onClose }) => {
   const [maxPlayers, setMaxPlayers] = useState(DEFAULT_GAME_CONFIG.maxPlayers);
   const [turnDurationSec, setTurnDurationSec] = useState(30);
-  const [rankRule, setRankRule] = useState<RankRule>(DEFAULT_GAME_CONFIG.rankRule);
   const [challengeMode, setChallengeMode] = useState<ChallengeMode>(
     DEFAULT_GAME_CONFIG.challengeMode
   );
@@ -23,7 +22,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ onCreate, onCl
     const ok = await onCreate(true, {
       maxPlayers,
       turnDurationMs: turnDurationSec * 1000,
-      rankRule,
+      rankRule: 'match_pile',
       challengeMode,
       includeExtraJokersInEvenGames: extraJokers,
     });
@@ -71,26 +70,6 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ onCreate, onCl
                   {sec}s
                 </button>
               ))}
-            </div>
-          </div>
-
-          <div className="form-label">
-            <span>Rank Declaration Rule</span>
-            <div className="segmented-row">
-              <button
-                type="button"
-                className={`seg-btn ${rankRule === 'free' ? 'active' : ''}`}
-                onClick={() => setRankRule('free')}
-              >
-                Free Any Rank
-              </button>
-              <button
-                type="button"
-                className={`seg-btn ${rankRule === 'match_pile' ? 'active' : ''}`}
-                onClick={() => setRankRule('match_pile')}
-              >
-                Match Pile Rank
-              </button>
             </div>
           </div>
 

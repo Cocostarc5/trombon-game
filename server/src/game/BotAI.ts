@@ -71,9 +71,9 @@ export function decideBotAction(input: BotDecisionInput): BotDecision {
       return { action: 'trombon' };
     }
 
-    // Suspicion scales with number of cards claimed
+    // Suspicion scales with number of cards claimed (kept moderate so pots build naturally)
     let challengeChance =
-      lastPlay.count === 3 ? 0.28 : lastPlay.count === 2 ? 0.16 : 0.08;
+      lastPlay.count === 3 ? 0.22 : lastPlay.count === 2 ? 0.11 : 0.06;
 
     // Be slightly more cautious when the pile is huge
     if (pileCount >= 10) {
@@ -92,8 +92,8 @@ export function decideBotAction(input: BotDecisionInput): BotDecision {
     return { action: 'trombon' };
   }
 
-  // Match-pile mode with active rank
-  if (rankRule === 'match_pile' && pileDeclaredRank !== null) {
+  // Whenever the pot already has an active rank, EVERY player MUST play as that locked rank (or bluff)
+  if (pileDeclaredRank !== null) {
     const exactMatches = hand.filter((c) => c.rank === pileDeclaredRank);
     const jokers = hand.filter((c) => c.rank === 'JOKER');
     const truthfulPool = [...exactMatches, ...jokers];

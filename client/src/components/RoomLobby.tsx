@@ -64,9 +64,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
             <Users size={15} /> {state.players.length} / {state.config.maxPlayers} players
           </span>
           <span>Timer: {Math.round(state.config.turnDurationMs / 1000)}s</span>
-          <span>
-            Rank: {state.config.rankRule === 'free' ? 'Free Declaration' : 'Match Pile Rank'}
-          </span>
+          <span>Pot Rule: Locked Until Taken</span>
           <span>
             Challenge:{' '}
             {state.config.challengeMode === 'next_player' ? 'Next Player' : 'Any Player'}

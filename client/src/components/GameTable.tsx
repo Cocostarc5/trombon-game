@@ -127,8 +127,14 @@ export const GameTable: React.FC<GameTableProps> = ({
       } ${formatRankLabel(state.lastPlay.declaredRank, state.lastPlay.count)}`
     : 'Pile is empty — lead any rank!';
 
-  const requiredRank =
-    state.config.rankRule === 'match_pile' ? state.pileDeclaredRank : null;
+  const requiredRank = state.pileDeclaredRank;
+
+  // Never allow the rank picker to stay open when the pot rank is already locked or it's not your turn
+  useEffect(() => {
+    if (requiredRank !== null || !isMyTurn) {
+      setRankPickerOpen(false);
+    }
+  }, [requiredRank, isMyTurn]);
 
   return (
     <div className="table-shell">
@@ -245,9 +251,15 @@ export const GameTable: React.FC<GameTableProps> = ({
                   {state.lastPlay ? 'LAST ANNOUNCEMENT' : 'CENTER PILE'}
                 </div>
                 <div className="pile-callout-text">{lastPlayText}</div>
-                {requiredRank !== null && (
-                  <div className="turn-hint">
-                    Must play as: <strong>{formatRankLabel(requiredRank, 2)}</strong> (or bluff!)
+                {requiredRank !== null ? (
+                  <div className="pot-locked-badge">
+                    🔒 POT LOCKED: {formatRankLabel(requiredRank, 2).toUpperCase()} — play 1–3 cards as{' '}
+                    <strong>{formatRankLabel(requiredRank, 2)}</strong> (lie if you don&apos;t have any!)
+                  </div>
+                ) : (
+                  <div className="pot-new-badge">
+                    ✨ NEW POT —{' '}
+                    {isMyTurn ? 'Choose any rank to start!' : 'Waiting for leader to set pot...'}
                   </div>
                 )}
                 {state.phase === 'PLAYING' && state.turnDeadline && (

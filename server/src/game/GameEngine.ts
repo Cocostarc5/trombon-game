@@ -360,14 +360,10 @@ export class GameEngine {
       return { ok: false, error: 'Invalid declared card rank.' };
     }
 
-    if (
-      this.config.rankRule === 'match_pile' &&
-      this.pileDeclaredRank !== null &&
-      declaredRank !== this.pileDeclaredRank
-    ) {
+    if (this.pileDeclaredRank !== null && declaredRank !== this.pileDeclaredRank) {
       return {
         ok: false,
-        error: `You must declare ${formatRankLabel(this.pileDeclaredRank, 1)} to match the current pile.`,
+        error: `The pot is locked to ${formatRankLabel(this.pileDeclaredRank, 2)}. You must play as ${formatRankLabel(this.pileDeclaredRank, 2)} (or bluff)!`,
       };
     }
 
@@ -729,11 +725,7 @@ export class GameEngine {
 
     const card = current.hand[0];
     const declaredRank: NormalRank =
-      this.config.rankRule === 'match_pile' && this.pileDeclaredRank
-        ? this.pileDeclaredRank
-        : card.rank === 'JOKER'
-          ? 'A'
-          : card.rank;
+      this.pileDeclaredRank ?? (card.rank === 'JOKER' ? 'A' : card.rank);
 
     this.addEvent('timeout', `⏰ ${current.username} ran out of time — auto-played 1 card.`, current.id);
     this.playCards(current.id, [card.id], declaredRank);
