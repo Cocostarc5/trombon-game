@@ -2119,3 +2119,39 @@ button {
   border: 1px solid rgba(52, 211, 153, 0.5);
   color: #a7f3d0;
 }
+
+/* ==================== In-Page YouTube Mini Player ==================== */
+.music-panel-minimized {
+  position: fixed;
+  left: 16px;
+  bottom: 64px;
+  clip-path: inset(100%);
+  pointer-events: none;
+  animation: none !important;
+}
+
+.music-panel-open {
+  position: relative;
+}
+
+.music-video-wrap {
+  width: 252px;
+  height: 142px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--border);
+}
+
+.music-video-wrap iframe {
+  width: 252px;
+  height: 142px;
+  border: 0;
+  display: block;
+}
+
+.music-error-text {
+  font-size: 0.72rem;
+  color: #fca5a5;
+  margin-top: 4px;
+}
