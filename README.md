@@ -28,7 +28,7 @@ Players compete around a virtual felt table in private invite-code rooms or publ
 2. **Playing Cards & Bluffing**
    - On your turn, select **1, 2, or 3 cards**, place them face down on the central pile, and announce a rank (e.g., *"Two Kings"*).
    - You may lie about what you actually played.
-   - *Configurable assumption:* **Rank Rule** defaults to `Free Any Rank` (you can announce any rank on your turn). Hosts can switch to `Match Pile Rank` if they prefer traditional Cheat/BS escalation.
+   - *Configurable assumption:* **Rank Rule** defaults to `Match Pile Rank` (the player starting a pile picks a rank, e.g., *"Two 2s"*, and every next player must also play that rank or lie/bluff until someone calls **TROMBON!**). Hosts can switch to `Free Any Rank` in Create Room settings.
 
 3. **Calling TROMBON!**
    - After a play, the next active player may click **CALL TROMBON!** to reveal the face-down cards just played.

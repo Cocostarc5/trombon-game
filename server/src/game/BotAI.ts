@@ -98,7 +98,7 @@ export function decideBotAction(input: BotDecisionInput): BotDecision {
     const jokers = hand.filter((c) => c.rank === 'JOKER');
     const truthfulPool = [...exactMatches, ...jokers];
 
-    if (truthfulPool.length > 0 && Math.random() < 0.8) {
+    if (truthfulPool.length > 0 && Math.random() < 0.95) {
       const chosen = truthfulPool.slice(0, Math.min(maxPlay, truthfulPool.length));
       return {
         action: 'play',
@@ -107,11 +107,13 @@ export function decideBotAction(input: BotDecisionInput): BotDecision {
       };
     }
 
-    // Bluff 1 card declaring the required pile rank
-    const bluffCard = hand.find((c) => c.rank !== 'JOKER') ?? hand[0];
+    // No matching cards (or chooses to bluff): bluff 1-2 cards declaring the required pile rank
+    const bluffCount = Math.min(maxPlay, Math.random() < 0.7 ? 1 : 2);
+    const shuffled = [...hand].sort(() => Math.random() - 0.5);
+    const bluffCards = shuffled.slice(0, bluffCount);
     return {
       action: 'play',
-      cardIds: [bluffCard.id],
+      cardIds: bluffCards.map((c) => c.id),
       declaredRank: pileDeclaredRank,
     };
   }

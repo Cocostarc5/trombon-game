@@ -170,9 +170,9 @@ describe('Trombon real-time multiplayer integration', () => {
     });
     expect(outOfTurn.ok).toBe(false);
 
-    // Turn player BLUFFS (plays 1 card and declares a rank different from the actual card)
-    const cardToLieWith = turnClient.latestState!.myHand[0];
-    const lieRank: NormalRank = cardToLieWith.rank === 'A' ? '2' : 'A';
+    // Turn player plays a card and declares '2' (starts the pile rank as '2')
+    const cardToLieWith = turnClient.latestState!.myHand.find((c) => c.rank !== '2') ?? turnClient.latestState!.myHand[0];
+    const lieRank: NormalRank = cardToLieWith.rank === '2' ? 'A' : '2';
     const handBeforeBluff = turnClient.latestState!.myHand.length;
     expect(
       (await turnClient.emitAck('game:play', {
@@ -185,6 +185,14 @@ describe('Trombon real-time multiplayer integration', () => {
     const afterPlay = await p1.waitForState((s) => s.pileCount === 1);
     const challengerId = afterPlay.currentTurnPlayerId!;
     const challenger = clients.find((c) => c.session.playerId === challengerId)!;
+
+    // Next player MUST follow the pile rank ('2' or whatever was declared) — declaring a different rank is rejected!
+    const differentRank: NormalRank = lieRank === 'K' ? 'Q' : 'K';
+    const mismatchedRes = await challenger.emitAck('game:play', {
+      cardIds: [challenger.latestState!.myHand[0].id],
+      declaredRank: differentRank,
+    });
+    expect(mismatchedRes.ok).toBe(false);
 
     // Next player calls TROMBON on the bluff!
     expect((await challenger.emitAck('game:trombon')).ok).toBe(true);
@@ -312,9 +320,10 @@ describe('Trombon real-time multiplayer integration', () => {
 
       const cardIds = bestGroup ? bestGroup[1].slice(0, 3) : [hand[0].id];
       const rank: NormalRank =
-        bestGroup && bestGroup[0] !== 'JOKER'
+        state.pileDeclaredRank ??
+        (bestGroup && bestGroup[0] !== 'JOKER'
           ? (bestGroup[0] as NormalRank)
-          : NORMAL_RANKS[0];
+          : NORMAL_RANKS[0]);
 
       const res = await activeClient.emitAck('game:play', { cardIds, declaredRank: rank });
       expect(res.ok).toBe(true);
@@ -367,7 +376,8 @@ describe('Trombon real-time multiplayer integration', () => {
       if (state.phase === 'PLAYING' && state.currentTurnPlayerId === solo.session.playerId) {
         if (state.myHand.length > 0) {
           const card = state.myHand[0];
-          const rank: NormalRank = card.rank === 'JOKER' ? 'A' : card.rank;
+          const rank: NormalRank =
+            state.pileDeclaredRank ?? (card.rank === 'JOKER' ? 'A' : card.rank);
           const res = await solo.emitAck('game:play', { cardIds: [card.id], declaredRank: rank });
           expect(res.ok).toBe(true);
           humanPlays++;

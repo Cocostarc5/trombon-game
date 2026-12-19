@@ -58,7 +58,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   maxPlayers: 6,
   turnDurationMs: 30000,
   revealDurationMs: 3500,
-  rankRule: 'free',
+  rankRule: 'match_pile',
   challengeMode: 'next_player',
   includeExtraJokersInEvenGames: false,
   botThinkMs: 1200,

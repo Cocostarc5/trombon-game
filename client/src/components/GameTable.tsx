@@ -105,6 +105,15 @@ export const GameTable: React.FC<GameTableProps> = ({
     }
   };
 
+  const handlePlayClick = () => {
+    if (selectedIds.length === 0) return;
+    if (requiredRank !== null) {
+      void handleConfirmRank(requiredRank);
+      return;
+    }
+    setRankPickerOpen(true);
+  };
+
   const lastPlayText = state.lastPlay
     ? `${state.lastPlay.playerName}: ${
         state.lastPlay.count === 1 ? 'One' : state.lastPlay.count === 2 ? 'Two' : 'Three'
@@ -228,6 +237,11 @@ export const GameTable: React.FC<GameTableProps> = ({
                   {state.lastPlay ? 'LAST ANNOUNCEMENT' : 'CENTER PILE'}
                 </div>
                 <div className="pile-callout-text">{lastPlayText}</div>
+                {requiredRank !== null && (
+                  <div className="turn-hint">
+                    Must play as: <strong>{formatRankLabel(requiredRank, 2)}</strong> (or bluff!)
+                  </div>
+                )}
                 {state.phase === 'PLAYING' && state.turnDeadline && (
                   <div className={`turn-timer-pill ${remainingSec <= 7 ? 'timer-urgent' : ''}`}>
                     <Clock size={14} />
@@ -262,12 +276,13 @@ export const GameTable: React.FC<GameTableProps> = ({
               type="button"
               className="btn-primary btn-play"
               disabled={!isMyTurn || selectedIds.length === 0 || myPlayer?.isEliminated}
-              onClick={() => setRankPickerOpen(true)}
+              onClick={handlePlayClick}
             >
               <Send size={18} />
               <span>
-                PLAY {selectedIds.length > 0 ? `${selectedIds.length} ` : ''}CARD
-                {selectedIds.length === 1 ? '' : 'S'}
+                {requiredRank !== null && selectedIds.length > 0
+                  ? `PLAY ${selectedIds.length} AS ${formatRankLabel(requiredRank, selectedIds.length).toUpperCase()}`
+                  : `PLAY ${selectedIds.length > 0 ? `${selectedIds.length} ` : ''}CARD${selectedIds.length === 1 ? '' : 'S'}`}
               </span>
             </button>
           </div>

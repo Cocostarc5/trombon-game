@@ -39,9 +39,11 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
             <div>
               <h3>2. Play 1, 2, or 3 Cards Face Down</h3>
               <p>
-                On your turn, pick 1–3 cards and place them face down in the center pile.
-                Announce their rank — for example <em>&quot;Two Kings&quot;</em>. You are
-                allowed to <strong>bluff</strong> and lie about what you actually played!
+                The player starting a new pile picks any rank and plays 1–3 cards face down
+                (for example <em>&quot;Two 2s&quot;</em>). Every next player{' '}
+                <strong>must play that same rank</strong> (1–3 cards). If you don&apos;t have
+                that rank, you <strong>must lie (bluff)!</strong> After someone calls{' '}
+                <strong>TROMBON!</strong>, the pile clears and a new rank starts.
               </p>
             </div>
           </div>
